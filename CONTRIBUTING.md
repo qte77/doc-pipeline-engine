@@ -13,10 +13,11 @@ make install        # uv sync — install dev dependencies
 Requires [uv](https://github.com/astral-sh/uv). Python version pinned in
 `pyproject.toml`.
 
-A reproducible Codespaces / VS Code dev container lives at
-`.devcontainer/devcontainer.json` (Python 3.13 + Claude Code +
-ruff/markdownlint/lychee). On rebuild it runs `make setup_uv` then
-`make setup_dev`.
+`make setup` sets up a full dev environment: uv if missing (no sudo),
+the locked dependencies, then Claude Code, markdownlint-cli2 and lychee
+when missing. The polyforge host devcontainer runs it on every attach; run
+it by hand anywhere else. This repo has no `.devcontainer/` of its own, so a
+Codespace opened on it alone uses GitHub's default image and runs no setup.
 
 ### On-demand use-case installs
 

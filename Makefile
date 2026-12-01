@@ -2,7 +2,7 @@
 .ONESHELL:
 .PHONY: \
 	install install_models install_image_ocr install_local_nlp install_v2_nlp \
-	setup_uv setup_dev setup_claude_code setup_npm_tools setup_lychee \
+	setup setup_uv setup_dev setup_claude_code setup_npm_tools setup_lychee \
 	test test_contracts test_stream test_adapters test_rerun test_fix_snapshots \
 	lint lint_md lint_links validate clean help \
 	docs docs_serve docs_index docs_contracts \
@@ -23,29 +23,54 @@ endif
 install:  ## Install dev deps (uv sync)
 	uv sync
 
-setup_uv:  ## Bootstrap uv + frozen deps (devcontainer onCreateCommand)
-	pip install -q uv
+# The no-sudo installers put uv, claude and lychee in ~/.local/bin, which a fresh shell may not have
+# on PATH; later recipes and version checks need them.
+setup setup_uv setup_dev setup_claude_code setup_npm_tools setup_lychee: export PATH := $(HOME)/.local/bin:$(PATH)
+
+# Entry point for the polyforge host convention (runs on every attach): uv + frozen deps, then dev tools.
+setup: setup_uv setup_dev  ## Standard setup: setup_uv, then setup_dev
+
+setup_uv:  ## Install uv if missing (~/.local/bin, no sudo), then frozen deps
+	set -e
+	if command -v uv > /dev/null 2>&1; then
+		echo "uv already installed: $$(uv --version)"
+	else
+		installer=$$(mktemp)
+		trap 'rm -f "$$installer"' EXIT
+		curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/install.sh -o "$$installer"
+		sh "$$installer"
+	fi
 	uv sync --frozen
 
-setup_dev:  ## Full dev env: uv sync + claude-code + npm tools + lychee (devcontainer postCreateCommand)
+setup_dev:  ## Full dev env: uv sync + claude-code + npm tools + lychee
+	set -e
 	uv sync
 	$(MAKE) -s setup_claude_code
 	$(MAKE) -s setup_npm_tools
 	$(MAKE) -s setup_lychee
 
 setup_claude_code:  ## Install Claude Code CLI
+	set -e
 	if command -v claude > /dev/null 2>&1; then
 		echo "claude already installed: $$(claude --version)"
 	else
 		curl -fsSL https://claude.ai/install.sh | bash
-		echo "claude installed: $$(claude --version)"
+		version="$$(claude --version)"
+		echo "claude installed: $$version"
 	fi
 
-setup_npm_tools:  ## Install npm-based dev tools (markdownlint-cli2)
-	npm install -gs markdownlint-cli2
-	echo "markdownlint-cli2 version: $$(markdownlint-cli2 --version)"
+setup_npm_tools:  ## Install npm-based dev tools (markdownlint-cli2) if missing
+	set -e
+	if command -v markdownlint-cli2 > /dev/null 2>&1; then
+		echo "markdownlint-cli2 already installed"
+	else
+		npm install -gs markdownlint-cli2
+		version="$$(markdownlint-cli2 --version)"
+		echo "markdownlint-cli2 version: $$version"
+	fi
 
 setup_lychee:  ## Install lychee link checker (~/.local/bin, no sudo)
+	set -e
 	if command -v lychee > /dev/null 2>&1; then
 		echo "lychee already installed: $$(lychee --version)"
 	else
@@ -55,7 +80,8 @@ setup_lychee:  ## Install lychee link checker (~/.local/bin, no sudo)
 				| tar xz -C "$$tmp" \
 			&& install -m 755 "$$tmp"/lychee-*/lychee ~/.local/bin/lychee \
 			&& rm -rf "$$tmp"
-		echo "lychee installed: $$(lychee --version)"
+		version="$$(lychee --version)"
+		echo "lychee installed: $$version"
 	fi
 
 install_image_ocr:  ## Use case: extract image samples — installs Tesseract + eng (system pkg)
