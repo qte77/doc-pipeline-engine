@@ -23,7 +23,7 @@ make install                                                           # uv sync
 make run_local SAMPLE=samples/legal/us/us-open-government-act-2007.pdf  # offline leg, no API key
 ```
 
-Full run surface (both legs, CLI switches, `ANTHROPIC_API_KEY` / `ANTHROPIC_BASE_URL`), the devcontainer, and on-demand installs → [CONTRIBUTING.md](CONTRIBUTING.md).
+Full run surface (both legs, CLI switches, `ANTHROPIC_API_KEY` / `ANTHROPIC_BASE_URL`), `make setup`, and on-demand installs → [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Why
 
