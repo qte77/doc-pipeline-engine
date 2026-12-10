@@ -16,6 +16,13 @@ ifndef VERBOSE
   PYTEST_QUIET := -q --tb=short --no-header
 endif
 
+# Pinned setup tools (#303). UV_INSTALLER_SHA256 is GitHub's sha256 of the uv-installer.sh asset
+# of the immutable uv release UV_VERSION: bump both together. MARKDOWNLINT_CLI2_VERSION matches
+# the markdownlint-cli2 that CI's lint workflow runs.
+UV_VERSION := 0.13.7
+UV_INSTALLER_SHA256 := d263ee68314cf5bea36b08e6bd9e2c4563240d7adb73756cf33af5c199b92db4
+MARKDOWNLINT_CLI2_VERSION := 0.22.0
+
 
 # MARK: SETUP
 
@@ -30,24 +37,23 @@ setup setup_uv setup_dev setup_claude_code setup_npm_tools setup_lychee: export 
 # Entry point for the polyforge host convention (runs on every attach): uv + frozen deps, then dev tools.
 setup: setup_uv setup_dev  ## Standard setup: setup_uv, then setup_dev
 
-setup_uv:  ## Install uv if missing (~/.local/bin, no sudo), then frozen deps
+setup_uv:  ## Install pinned uv if missing (~/.local/bin, no sudo, checksum-verified), then frozen deps
 	set -e
 	if command -v uv > /dev/null 2>&1; then
 		echo "uv already installed: $$(uv --version)"
 	else
 		installer=$$(mktemp)
 		trap 'rm -f "$$installer"' EXIT
-		curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/install.sh -o "$$installer"
+		curl --proto '=https' --tlsv1.2 -LsSf \
+			"https://github.com/astral-sh/uv/releases/download/$(UV_VERSION)/uv-installer.sh" -o "$$installer"
+		echo "$(UV_INSTALLER_SHA256)  $$installer" | sha256sum -c --quiet -
 		sh "$$installer"
 	fi
 	uv sync --frozen
 
-setup_dev:  ## Full dev env: uv sync + claude-code + npm tools + lychee
-	set -e
-	uv sync
-	$(MAKE) -s setup_claude_code
-	$(MAKE) -s setup_npm_tools
-	$(MAKE) -s setup_lychee
+# Prerequisites only, no recipe: setup_uv's frozen sync is the one sync, and no sub-make means
+# `make -n` runs nothing.
+setup_dev: setup_uv setup_claude_code setup_npm_tools setup_lychee  ## Full dev env: frozen uv deps + claude-code + npm tools + lychee
 
 setup_claude_code:  ## Install Claude Code CLI
 	set -e
@@ -64,7 +70,7 @@ setup_npm_tools:  ## Install npm-based dev tools (markdownlint-cli2) if missing
 	if command -v markdownlint-cli2 > /dev/null 2>&1; then
 		echo "markdownlint-cli2 already installed"
 	else
-		npm install -gs markdownlint-cli2
+		npm install -gs "markdownlint-cli2@$(MARKDOWNLINT_CLI2_VERSION)"
 		version="$$(markdownlint-cli2 --version)"
 		echo "markdownlint-cli2 version: $$version"
 	fi
@@ -75,11 +81,12 @@ setup_lychee:  ## Install lychee link checker (~/.local/bin, no sudo)
 		echo "lychee already installed: $$(lychee --version)"
 	else
 		mkdir -p ~/.local/bin
-		tmp=$$(mktemp -d) \
-			&& curl -sSfL https://github.com/lycheeverse/lychee/releases/latest/download/lychee-x86_64-unknown-linux-gnu.tar.gz \
-				| tar xz -C "$$tmp" \
-			&& install -m 755 "$$tmp"/lychee-*/lychee ~/.local/bin/lychee \
-			&& rm -rf "$$tmp"
+		tmp=$$(mktemp -d)
+		trap 'rm -rf "$$tmp"' EXIT
+		curl -sSfL https://github.com/lycheeverse/lychee/releases/latest/download/lychee-x86_64-unknown-linux-gnu.tar.gz \
+			-o "$$tmp/lychee.tar.gz"
+		tar xzf "$$tmp/lychee.tar.gz" -C "$$tmp"
+		install -m 755 "$$tmp"/lychee-*/lychee ~/.local/bin/lychee
 		version="$$(lychee --version)"
 		echo "lychee installed: $$version"
 	fi
