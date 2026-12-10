@@ -13,9 +13,9 @@ make install        # uv sync — install dev dependencies
 Requires [uv](https://github.com/astral-sh/uv). Python version pinned in
 `pyproject.toml`.
 
-`make setup` sets up a full dev environment: uv if missing (no sudo),
-the locked dependencies, then Claude Code, markdownlint-cli2 and lychee
-when missing. The polyforge host devcontainer runs it on every attach; run
+`make setup` sets up a full dev environment: a pinned, checksum-verified
+uv if missing (no sudo), the locked dependencies, then Claude Code,
+markdownlint-cli2 (pinned) and lychee when missing. The polyforge host devcontainer runs it on every attach; run
 it by hand anywhere else. This repo has no `.devcontainer/` of its own, so a
 Codespace opened on it alone uses GitHub's default image and runs no setup.
 
