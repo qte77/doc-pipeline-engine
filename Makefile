@@ -22,14 +22,16 @@ endif
 # LYCHEE_SHA256 is GitHub's sha256 of the x86_64 linux-gnu tarball of the lychee release
 # LYCHEE_VERSION (#311). That release is not immutable, so the digest is pinned here rather than
 # read from the release at install time: bump both together. CLAUDE_CODE_VERSION is an exact npm
-# version; the package's per-platform binary is an optional dependency of the same exact version.
-# Each pin applies only when the tool is missing.
+# version from the `latest` dist-tag; the package's per-platform binary is an optional dependency
+# of the same exact version. This pin is weaker than the uv and lychee pins: no digest is kept
+# here, so integrity comes from the npm registry only, and the package's postinstall script runs
+# at install. Each pin applies only when the tool is missing.
 UV_VERSION := 0.13.7
 UV_INSTALLER_SHA256 := d263ee68314cf5bea36b08e6bd9e2c4563240d7adb73756cf33af5c199b92db4
 MARKDOWNLINT_CLI2_VERSION := 0.22.0
 LYCHEE_VERSION := 0.24.2
 LYCHEE_SHA256 := 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
-CLAUDE_CODE_VERSION := 2.1.345
+CLAUDE_CODE_VERSION := 2.1.341
 # Printed when a checksum check fails; the check itself fails closed either way.
 SHA256_HINT := checksum check failed: the download does not match its pinned digest, or sha256sum is missing or is not GNU sha256sum (coreutils)
 

@@ -18,8 +18,9 @@ uv if missing (no sudo), the locked dependencies, then a pinned Claude Code
 (npm), a pinned markdownlint-cli2 and a pinned, checksum-verified lychee,
 each only when missing. The checksum checks need GNU `sha256sum`
 (coreutils). Run it serially, without `-j`. The polyforge host
-devcontainer runs it on every attach; run it by hand anywhere else. This repo has no `.devcontainer/` of its own, so a
-Codespace opened on it alone uses GitHub's default image and runs no setup.
+devcontainer runs it on every attach; run it by hand anywhere else.
+This repo has no `.devcontainer/` of its own, so a Codespace opened on
+it alone uses GitHub's default image and runs no setup.
 
 ### On-demand use-case installs
 
