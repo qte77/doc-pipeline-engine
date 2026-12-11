@@ -16,6 +16,25 @@ ifndef VERBOSE
   PYTEST_QUIET := -q --tb=short --no-header
 endif
 
+# Pinned setup tools (#303). UV_INSTALLER_SHA256 is GitHub's sha256 of the uv-installer.sh asset
+# of the immutable uv release UV_VERSION: bump both together. MARKDOWNLINT_CLI2_VERSION matches
+# the markdownlint-cli2 that CI's lint workflow runs.
+# LYCHEE_SHA256 is GitHub's sha256 of the x86_64 linux-gnu tarball of the lychee release
+# LYCHEE_VERSION (#311). That release is not immutable, so the digest is pinned here rather than
+# read from the release at install time: bump both together. CLAUDE_CODE_VERSION is an exact npm
+# version from the `latest` dist-tag; the package's per-platform binary is an optional dependency
+# of the same exact version. This pin is weaker than the uv and lychee pins: no digest is kept
+# here, so integrity comes from the npm registry only, and the package's postinstall script runs
+# at install. Each pin applies only when the tool is missing.
+UV_VERSION := 0.13.7
+UV_INSTALLER_SHA256 := d263ee68314cf5bea36b08e6bd9e2c4563240d7adb73756cf33af5c199b92db4
+MARKDOWNLINT_CLI2_VERSION := 0.22.0
+LYCHEE_VERSION := 0.24.2
+LYCHEE_SHA256 := 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+CLAUDE_CODE_VERSION := 2.1.341
+# Printed when a checksum check fails; the check itself fails closed either way.
+SHA256_HINT := checksum check failed: the download does not match its pinned digest, or sha256sum is missing or is not GNU sha256sum (coreutils)
+
 
 # MARK: SETUP
 
@@ -23,38 +42,39 @@ endif
 install:  ## Install dev deps (uv sync)
 	uv sync
 
-# The no-sudo installers put uv, claude and lychee in ~/.local/bin, which a fresh shell may not have
-# on PATH; later recipes and version checks need them.
+# The no-sudo installers put uv and lychee in ~/.local/bin, which a fresh shell may not have on
+# PATH; later recipes and version checks need them.
 setup setup_uv setup_dev setup_claude_code setup_npm_tools setup_lychee: export PATH := $(HOME)/.local/bin:$(PATH)
 
 # Entry point for the polyforge host convention (runs on every attach): uv + frozen deps, then dev tools.
 setup: setup_uv setup_dev  ## Standard setup: setup_uv, then setup_dev
 
-setup_uv:  ## Install uv if missing (~/.local/bin, no sudo), then frozen deps
+setup_uv:  ## Install pinned uv if missing (~/.local/bin, no sudo, checksum-verified), then frozen deps
 	set -e
 	if command -v uv > /dev/null 2>&1; then
 		echo "uv already installed: $$(uv --version)"
 	else
 		installer=$$(mktemp)
 		trap 'rm -f "$$installer"' EXIT
-		curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/install.sh -o "$$installer"
+		curl --proto '=https' --tlsv1.2 -LsSf \
+			"https://github.com/astral-sh/uv/releases/download/$(UV_VERSION)/uv-installer.sh" -o "$$installer"
+		echo "$(UV_INSTALLER_SHA256)  $$installer" | sha256sum -c --quiet - \
+			|| { echo "setup_uv: $(SHA256_HINT)" >&2; exit 1; }
 		sh "$$installer"
 	fi
 	uv sync --frozen
 
-setup_dev:  ## Full dev env: uv sync + claude-code + npm tools + lychee
-	set -e
-	uv sync
-	$(MAKE) -s setup_claude_code
-	$(MAKE) -s setup_npm_tools
-	$(MAKE) -s setup_lychee
+# Prerequisites only, no recipe: setup_uv's frozen sync is the one sync, and no sub-make means
+# `make -n` runs nothing. Run setup serially: under -j, setup_claude_code and setup_npm_tools run
+# two global npm installs at once, which is untested.
+setup_dev: setup_uv setup_claude_code setup_npm_tools setup_lychee  ## Full dev env: frozen uv deps + claude-code + npm tools + lychee
 
-setup_claude_code:  ## Install Claude Code CLI
+setup_claude_code:  ## Install pinned Claude Code CLI if missing (npm, exact version)
 	set -e
 	if command -v claude > /dev/null 2>&1; then
 		echo "claude already installed: $$(claude --version)"
 	else
-		curl -fsSL https://claude.ai/install.sh | bash
+		npm install -gs "@anthropic-ai/claude-code@$(CLAUDE_CODE_VERSION)"
 		version="$$(claude --version)"
 		echo "claude installed: $$version"
 	fi
@@ -64,22 +84,26 @@ setup_npm_tools:  ## Install npm-based dev tools (markdownlint-cli2) if missing
 	if command -v markdownlint-cli2 > /dev/null 2>&1; then
 		echo "markdownlint-cli2 already installed"
 	else
-		npm install -gs markdownlint-cli2
+		npm install -gs "markdownlint-cli2@$(MARKDOWNLINT_CLI2_VERSION)"
 		version="$$(markdownlint-cli2 --version)"
 		echo "markdownlint-cli2 version: $$version"
 	fi
 
-setup_lychee:  ## Install lychee link checker (~/.local/bin, no sudo)
+setup_lychee:  ## Install pinned lychee link checker if missing (~/.local/bin, no sudo, checksum-verified)
 	set -e
 	if command -v lychee > /dev/null 2>&1; then
 		echo "lychee already installed: $$(lychee --version)"
 	else
 		mkdir -p ~/.local/bin
-		tmp=$$(mktemp -d) \
-			&& curl -sSfL https://github.com/lycheeverse/lychee/releases/latest/download/lychee-x86_64-unknown-linux-gnu.tar.gz \
-				| tar xz -C "$$tmp" \
-			&& install -m 755 "$$tmp"/lychee-*/lychee ~/.local/bin/lychee \
-			&& rm -rf "$$tmp"
+		tmp=$$(mktemp -d)
+		trap 'rm -rf "$$tmp"' EXIT
+		curl --proto '=https' --tlsv1.2 -sSfL \
+			"https://github.com/lycheeverse/lychee/releases/download/lychee-v$(LYCHEE_VERSION)/lychee-x86_64-unknown-linux-gnu.tar.gz" \
+			-o "$$tmp/lychee.tar.gz"
+		echo "$(LYCHEE_SHA256)  $$tmp/lychee.tar.gz" | sha256sum -c --quiet - \
+			|| { echo "setup_lychee: $(SHA256_HINT)" >&2; exit 1; }
+		tar xzf "$$tmp/lychee.tar.gz" -C "$$tmp"
+		install -m 755 "$$tmp"/lychee-*/lychee ~/.local/bin/lychee
 		version="$$(lychee --version)"
 		echo "lychee installed: $$version"
 	fi
