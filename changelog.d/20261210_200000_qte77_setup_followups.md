@@ -20,3 +20,5 @@
   the installer against `UV_INSTALLER_SHA256` before running it; a mismatch stops the setup
 - `setup_npm_tools` installs a pinned `markdownlint-cli2` (`MARKDOWNLINT_CLI2_VERSION`, 0.22.0, the
   version CI's lint workflow runs). The pin covers that package, not its dependencies
+- Both pins apply only when the tool is missing; an installed uv or `markdownlint-cli2` of any
+  version is kept
