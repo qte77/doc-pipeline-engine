@@ -15,7 +15,7 @@ Runs one ``claude_agent_sdk.query`` per sample. The system prompt is
 - ``--config vanilla``: cwd is an empty temp dir and no setting sources are
   loaded, so no CLAUDE.md / `.claude/` context reaches the agent.
 - ``--config project``: cwd is the repo root with the ``project`` setting
-  source, so CLAUDE.md and `.claude/` are autoloaded.
+  source, so AGENTS.md and `.claude/` are autoloaded.
 
 Output: ``outputs/<sha>/external/cc-sdk-{vanilla,project}/{summary.md,meta.json}``.
 Non-interactive SDK calls are metered usage, not subscription-covered.
