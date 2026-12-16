@@ -9,6 +9,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# One deploy at a time, so an older build cannot finish last and replace a newer site.
+# A running deploy is not cancelled; of the waiting runs only the newest is kept.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 env:
   DOCSTRINGS_FILE: "docstrings.md"
   DOC_DIR: "docs"
