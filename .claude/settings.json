@@ -48,6 +48,9 @@
       "Bash(touch:*)",
       "Bash(curl:*)",
       "Bash(wget:*)",
+      "Edit(CLAUDE.md)",
+      "Edit(CODEX.md)",
+      "Edit(GEMINI.md)",
       "Edit(.env)",
       "Read(.env)"
     ],
@@ -58,7 +61,7 @@
       "Bash(mkdir:*)",
       "Bash(rm:*)",
       "Edit(.claude/**)",
-      "Edit(CLAUDE.md)",
+      "Edit(AGENTS.md)",
       "Edit(Makefile)",
       "Edit(pyproject.toml)",
       "Edit(README.md)",
