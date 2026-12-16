@@ -2,7 +2,7 @@
 title: Roadmap
 purpose: Versioned milestones (0.1 → 0.6+) with status, scope, and reasoning per release
 created: 2026-04-23
-updated: 2026-10-24
+updated: 2026-12-16
 validated_links: 2026-05-31
 category: requirements
 ---
@@ -68,7 +68,7 @@ mkdocs-material + mkdocstrings serves the public API reference and the existing 
 **Delivered**:
 
 - `mkdocs.yaml` at repo root (mirrors `qte77/Agents-eval`); material theme with dual-palette `prefers-color-scheme` toggle; mkdocstrings + autorefs.
-- `.github/workflows/generate-deploy-mkdocs-ghpages.yaml` — deploys via `actions/deploy-pages@v4` on PR-merged-to-main + `workflow_dispatch`.
+- `.github/workflows/generate-deploy-mkdocs-ghpages.yaml` — builds and deploys in two jobs via `actions/deploy-pages` on push to `main` + `workflow_dispatch`.
 - `[dependency-groups] docs` in `pyproject.toml` (`mkdocs`, `mkdocs-material`, `mkdocstrings[python]`, `mkdocs-autorefs`).
 - `make docs`, `make docs_serve`, `make docs_index` Makefile targets.
 - Google-style docstring pass on `src/doc_pipeline_engine/` enforced by ruff `D`-rules.
