@@ -1,4 +1,4 @@
-"""`make setup` recipes, run for real against stub tools (#303, #311).
+"""`make setup` and `make docs_contracts` recipes, run for real against stub tools (#303, #311).
 
 Each test gets a throwaway HOME and a PATH of stub tools plus a sandbox bin directory that links
 only the system tools the recipes need, so no real uv, npm, claude or lychee is reached even on a
@@ -212,3 +212,11 @@ def test_claude_code_is_a_pinned_npm_install_not_a_piped_script(tmp_path: Path) 
     version = _makefile_value("CLAUDE_CODE_VERSION")
     assert env.calls("npm") == [f"npm install -gs @anthropic-ai/claude-code@{version}"]
     assert env.calls("curl") == []
+
+
+def test_docs_contracts_fails_when_the_generator_fails(tmp_path: Path) -> None:
+    # The git stub reports no drift, as after a generator that stopped before writing the file.
+    env = Env(tmp_path, ("git",))
+    _write_exec(env.stubs / "uv", "#!/bin/sh\nexit 1\n")
+    r = env.make("docs_contracts")
+    assert r.returncode != 0

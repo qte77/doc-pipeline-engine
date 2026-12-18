@@ -1,5 +1,7 @@
 .SILENT:
 .ONESHELL:
+# -e: stop a recipe at its first failing command. With .ONESHELL alone only the last one counts.
+.SHELLFLAGS := -ec
 .PHONY: \
 	install install_models install_image_ocr install_local_nlp install_v2_nlp \
 	setup setup_uv setup_dev setup_claude_code setup_npm_tools setup_lychee \
