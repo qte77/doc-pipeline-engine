@@ -24,7 +24,6 @@
 
 - [Agent rules](https://github.com/qte77/doc-pipeline-engine/blob/main/AGENTS.md): AI-agent behavioral rules and quality thresholds
 - [Agent learnings](https://github.com/qte77/doc-pipeline-engine/blob/main/AGENT_LEARNINGS.md): Compound learnings across sessions
-- [Agent requests](https://github.com/qte77/doc-pipeline-engine/blob/main/AGENT_REQUESTS.md): Open escalations from agents
 
 ## Optional
 

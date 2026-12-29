@@ -76,7 +76,6 @@ jobs:
         cp CONTRIBUTING.md "${DOC_DIR}"
         cp AGENTS.md "${DOC_DIR}"
         cp AGENT_LEARNINGS.md "${DOC_DIR}"
-        cp AGENT_REQUESTS.md "${DOC_DIR}"
 
     - name: Fix docs/-prefixed links in index.md
       run: sed -i 's|](docs/|](|g' "${DOC_DIR}/index.md"

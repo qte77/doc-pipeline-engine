@@ -54,7 +54,6 @@ nav:
   - Agents:
       - Rules: AGENTS.md
       - Learnings: AGENT_LEARNINGS.md
-      - Requests: AGENT_REQUESTS.md
   - Contributing: CONTRIBUTING.md
   - Change Log: CHANGELOG.md
   - License: LICENSE.md

@@ -131,7 +131,7 @@ Produce the file list that becomes `DiscoveryManifest` (`version`, `source`, `di
 - MS Graph throttling (429 / `Retry-After`) — does the connector layer own retry, or does polyfetch-scrape's fetch layer absorb it?
 - Adapter registry policy across extractors: first-match, ensemble, or declared per-domain? → revisit during [§0.5.0 — Domain packs](../roadmap.md#050--domain-packs).
 - Minimum cross-validation set: which adapters must agree on which sample categories to call extraction "verified"?
-- Do we need handwriting OCR in scope for [§0.4.0](../roadmap.md#040--adapters), or defer with GLM-OCR? → see AGENT_REQUESTS.md if raised.
+- Do we need handwriting OCR in scope for [§0.4.0](../roadmap.md#040--adapters), or defer with GLM-OCR? → open an issue if raised.
 - watchdog watch-mode: in-scope for the [§0.5.0](../roadmap.md#050--domain-packs) streaming milestone, or defer to a separate `ingest-streaming` extra?
 - Kreuzberg upstream moved: `kreuzberg-dev/kreuzberg` now redirects to `xberg-io/xberg` (MIT, Rust-core v1.x), and `kreuzberg-dev/kreuzberg-lts` ships MIT v4 releases past the v4.8 ELv2 cut. Does either path retire the [ADR-0005](../adr/0005-kreuzberg-elv2-license-boundary.md) `<4.8` pin? → run a follow-up research pass on both before the next Kreuzberg version bump; no immediate ADR change.
 - marker's code-level gate is lifted (Apache-2.0 since v2.0.0) but its weights stay Tier-G OpenRAIL-M. Should `[marker]` become a default-install extra with a weights-download gate, or stay fully opt-in? → recommended default: stay opt-in, no default-install change.
