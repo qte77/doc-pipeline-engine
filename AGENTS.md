@@ -5,7 +5,7 @@ agents.** For technical workflows and coding standards, see
 [CONTRIBUTING.md](CONTRIBUTING.md). For project overview, see
 [README.md](README.md).
 
-**External References** (human contributors): [CONTRIBUTING.md](CONTRIBUTING.md) | [AGENT_REQUESTS.md](AGENT_REQUESTS.md) | [AGENT_LEARNINGS.md](AGENT_LEARNINGS.md)
+**External References** (human contributors): [CONTRIBUTING.md](CONTRIBUTING.md) | [AGENT_LEARNINGS.md](AGENT_LEARNINGS.md)
 
 ## Key Commands
 
@@ -56,7 +56,12 @@ for where `model_validate()` is the boundary policy.
 
 ## Escalation
 
-Write to `AGENT_REQUESTS.md` when: user instructions conflict with safety practices, rules contradict each other, required information is missing, or actions would significantly change project architecture.
+Escalate when: user instructions conflict with safety practices, rules contradict each other, required information is missing, or actions would significantly change project architecture.
+
+When blocked, follow the escalation table in
+[qte77/qte77's AGENTS.md](https://github.com/qte77/qte77/blob/main/AGENTS.md#escalation)
+(ask in the session; non-interactive runs report the block and do not open
+issues themselves).
 
 ## Claude Code Infrastructure
 
@@ -67,7 +72,7 @@ Write to `AGENT_REQUESTS.md` when: user instructions conflict with safety practi
 **Priority Order:** User instructions > AGENTS.md compliance > Documentation
 hierarchy > Project patterns > General best practices
 
-**When to Escalate to AGENT_REQUESTS.md:**
+**When to Escalate** (see [Escalation](#escalation) for how):
 
 - User instructions conflict with safety/security practices
 - AGENTS.md rules contradict each other
@@ -94,4 +99,4 @@ hierarchy > Project patterns > General best practices
 
 ### Below Threshold Action
 
-Gather more context or escalate to AGENT_REQUESTS.md.
+Gather more context or escalate (see [Escalation](#escalation)).

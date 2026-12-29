@@ -176,4 +176,4 @@ Authoritative sources — update these, don't duplicate:
 
 ## Questions
 
-Open an issue. Agents should escalate via `AGENT_REQUESTS.md`.
+Open an issue. Agents: see [Escalation](AGENTS.md#escalation).

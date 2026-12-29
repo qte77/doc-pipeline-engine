@@ -24,7 +24,6 @@
 
 - [Agent rules](${BLOB}/AGENTS.md): AI-agent behavioral rules and quality thresholds
 - [Agent learnings](${BLOB}/AGENT_LEARNINGS.md): Compound learnings across sessions
-- [Agent requests](${BLOB}/AGENT_REQUESTS.md): Open escalations from agents
 
 ## Optional
 
