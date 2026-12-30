@@ -32,6 +32,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
+      - name: uv.lock matches pyproject.toml
+        run: uv lock --check
       # Documented local-leg install — gates the extract/kreuzberg-elv2 lock conflict.
       - run: uv sync ${{ matrix.extras }}
       - if: ${{ matrix.spacy }}
