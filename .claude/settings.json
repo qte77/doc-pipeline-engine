@@ -15,9 +15,9 @@
   },
   "enabledPlugins": {
     "context7@claude-plugins-official": true,
-    "python-dev@qte77/claude-code-plugins": true,
-    "commit-helper@qte77/claude-code-plugins": true,
-    "docs-governance@qte77/claude-code-plugins": true
+    "python-dev@qte77-claude-code-plugins": true,
+    "commit-helper@qte77-claude-code-plugins": true,
+    "docs-governance@qte77-claude-code-plugins": true
   },
   "permissions": {
     "allow": [
@@ -71,5 +71,13 @@
   "attribution": {
     "commit": "Co-Authored-By: Claude <noreply@anthropic.com>",
     "pr": "Generated with Claude <noreply@anthropic.com>"
+  },
+  "extraKnownMarketplaces": {
+    "qte77-claude-code-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "qte77/claude-code-plugins"
+      }
+    }
   }
 }
