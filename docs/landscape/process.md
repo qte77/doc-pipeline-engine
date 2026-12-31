@@ -2,7 +2,7 @@
 title: Process Landscape
 purpose: Survey of chunking, table/figure extraction, NER, RAG indexing, schema-templated extraction, and CanonicalDoc normalization for the process stage
 created: 2026-04-26
-updated: 2026-10-09
+updated: 2026-12-31
 validated_links: 2026-10-09
 category: landscape
 ---
@@ -113,7 +113,9 @@ NuExtract3 is a vision-language model — it can read PDFs as images directly, s
 
 Self-reported benchmarks (NuMind, ~600-doc internal set): NuExtract3 at 0.651 vs Qwen3.5-9B at 0.479 and Qwen3.5-4B at 0.417 — outperforms general LLMs ~2× its size on schema-compliance.
 
-**An independent benchmark now exists and it is unflattering** *(added 2026-08-09)*. ExtractBench ([arXiv:2607.29677](https://arxiv.org/abs/2607.29677), submitted 2026-07-31, revised 2026-08-05) evaluates schema-guided extraction over 4,869 pages / 370 enterprise documents / 67 document types, with NuExtract3 among six self-hosted VLMs tested. NuExtract3 scores **47.9% unified value-F1 overall**, and degrades sharply with document scale: 54.4% on short docs (L1), 39.3% on medium (L2), **8.9% on long documents (L3)**, and **3.7% on enormous tables (S4)**. The paper's general finding — models "truncate record lists on long ones" — is the failure mode that matters most for this pipeline, since `AnalysisReport` targets whole documents rather than short excerpts.
+**A benchmark from outside NuMind now exists and it is unflattering** *(added 2026-08-09; heading reworded 2026-12-31)*. ExtractBench ([arXiv:2607.29677](https://arxiv.org/abs/2607.29677), submitted 2026-07-31, revised 2026-08-05) evaluates schema-guided extraction over 4,869 pages / 370 enterprise documents / 67 document types, with NuExtract3 among six self-hosted VLMs tested. NuExtract3 scores **47.9% unified value-F1 overall**, and degrades sharply with document scale: 54.4% on short docs (L1), 39.3% on medium (L2), **8.9% on long documents (L3)**, and **3.7% on enormous tables (S4)**. The paper's general finding — models "truncate record lists on long ones" — is the failure mode that matters most for this pipeline, since `AnalysisReport` targets whole documents rather than short excerpts.
+
+**ExtractBench is vendor-authored** *(added 2026-12-31)*. It is independent of NuMind but not vendor-neutral: its [repo](https://github.com/run-llama/ExtractBench) belongs to the LlamaIndex GitHub organisation, the datasets are published under `llamaindex/` on Hugging Face, and LlamaExtract, a LlamaIndex product, is ranked on its leaderboards. The same applies to the companion **ExtractBench Pro** ([details](https://github.com/run-llama/ExtractBench/blob/main/docs/extractbench-pro.md)): 100 synthetic documents (2,622 pages, 86 document types) derived from real long-tail ones, grouped into interpretation rules, custom terminology, conditional aggregation, relational diagrams, charts and maps, and long single pages (only 7 documents). On its leaderboard as read on 2026-12-31, the highest share of error-free documents under the 30-minute limit was 74% (a specialised extraction API). The best coding agent reached 59% under that limit and 60% with no time limit, which the benchmark runs as a three-hour window. Rows are added by pull request from submitters' own runs: going by the committers' GitHub profiles, the 74% row came from a PageIndex staff member, the current Extend figures from an Extend researcher, and the other changes from two LlamaIndex staff members, both paper authors. None of the rows were reproduced here. The paper ([arXiv:2611.33791](https://arxiv.org/abs/2611.33791), v1 of 2026-11-25) reports that no system extracted more than 61% of documents error-free, and that the strongest coding agents beat the specialised APIs on perfect-document rate and value F1, at a higher cost per page. Since v1, updated specialised-API results (66% and 65%, 2026-12-15) and a 74% row (2026-12-18) have passed the best coding agent's 60%, so on the error-free share the leaderboard no longer matches the paper's ranking *(paper abstract and leaderboard history verified 2026-12-31)*.
 
 Treat NuMind's 0.651 as an upper bound on easy inputs, not a representative score. `external/nuextract/run_oneshot.py` should adopt ExtractBench's hard splits (long-document, enormous-table) as its pass/fail bar rather than NuMind's internal set, and no promotion to an in-process leg should happen on the strength of the vendor numbers alone.
 
@@ -198,3 +200,5 @@ Three load-bearing claims a `CanonicalDoc` makes that downstream stages rely on:
 - NuMind models: <https://huggingface.co/numind>
 - LangExtract: <https://github.com/google/langextract>
 - ExtractBench (arXiv:2607.29677): <https://arxiv.org/abs/2607.29677>
+- ExtractBench and ExtractBench Pro (repo): <https://github.com/run-llama/ExtractBench>
+- ExtractBench Pro (arXiv:2611.33791): <https://arxiv.org/abs/2611.33791>
