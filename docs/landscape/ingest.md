@@ -2,7 +2,7 @@
 title: Ingest Landscape
 purpose: Survey of extraction backends, source connectors, and crawling/discovery providers for the ingest stage
 created: 2026-04-26
-updated: 2026-10-24
+updated: 2026-12-31
 validated_links: 2026-08-09
 category: landscape
 ---
@@ -33,6 +33,7 @@ Wired as adapters behind `base/adapter.py`. Emit `ExtractionBundle`.
 | **PaddleOCR-VL** | Vision-LLM OCR, CJK-strong; PP-OCRv5 + PP-StructureV3 + PP-ChatOCRv4 in v3.0+ | Apache-2.0 | GPU preferred | Images, scanned PDF | **Optional (CJK PDF primary)** — v3.7.0 (2026-06-11), 87.3k stars. Promoted from stub; PP-OCRv5 is a major VLM upgrade that makes this a direct competitor to docling for CJK PDFs. Gate behind `[paddleocr]` extra; benchmark against docling at §0.4.0. *(verified 2026-08-09)* |
 | **olmOCR** ([repo](https://github.com/allenai/olmocr)) | VLM OCR (Qwen2.5-VL 7B) → clean text/Markdown | Apache-2.0 (Tier A) | **GPU** ≥12 GB VRAM; vLLM + poppler; ~30 GB disk | PDF, PNG, JPEG | **Stub adapter** — v0.4.27 (2026-03), 19.3k stars; no commits since 2026-03-25 — treat the maintenance signal as weakening. Apache-2.0 VLM scan path; English-heavy alternative to GLM-OCR. GPU-bound → `[olmocr]` extra; benchmark vs PaddleOCR-VL at §0.4.0. *(verified 2026-08-09)* |
 | **DeepSeek-OCR** ([repo](https://github.com/deepseek-ai/DeepSeek-OCR)) | VLM OCR — "contexts optical compression": renders pages as vision tokens to recover text/layout at a fraction of the token cost of raw-text ingestion | MIT (code **and** weights) | Python + torch; GPU preferred | Images, scanned/complex PDF | **Stub adapter** — 23.8k stars; rolling repo with no tagged releases (last push 2026-01-27; base model shipped 2025-10-20). Cleanest licence and largest user base of the VLM-OCR entrants surveyed — a direct MIT competitor to the GLM-OCR / olmOCR stub cohort. Reassess against those stubs at [§0.4.0](../roadmap.md#040--adapters). *(added 2026-08-09)* |
+| **Unlimited-OCR** ([repo](https://github.com/baidu/Unlimited-OCR)) | VLM OCR from Baidu that builds on DeepSeek-OCR, aimed at parsing many pages in one pass. v1 ([report](https://arxiv.org/abs/2606.23050), released 2026-06-22) and v2 ([report](https://arxiv.org/abs/2610.39308), released 2026-10-27) | MIT (repo `LICENSE`; the Hugging Face model cards for v1 and v2 also declare MIT, not gated) (Tier A) | GPU; v1 is 3B total / 0.5B activated. Transformers or SGLang (custom wheel shipped in the repo); v1 also has a vLLM recipe and Docker images | Images, scanned PDF | **Landscape only** — 34.0k stars, last push 2026-12-24. Vendor-reported for v1: 93.23 overall on OmniDocBench v1.5 and 93.92 on v1.6; edit distance 0.107 on documents of 40+ pages in an in-house test set. The README claims state of the art for v2 on two multi-page benchmarks; its scores were not checked. The v2 `transformers` example needs `trust_remote_code=True`. Compare with the other VLM OCR stubs at [§0.4.0](../roadmap.md#040--adapters). *(added 2026-12-31; weights licence verified 2026-12-31)* |
 | **Tesseract** | Classical OCR engine | Apache-2.0 | Native C++ binary | Images, scanned PDF | **Transitive** — reached via Kreuzberg/docling; baseline OCR floor, not a direct adapter. |
 | **PyMuPDF (fitz)** | Fast PDF text + layout + images | **AGPL-3.0** (or commercial) | Python + native | PDF | **Optional only** — best-in-class for born-digital PDFs, but AGPL would bleed into consumers. Ship behind an opt-in extra. |
 | **pdfplumber** ([repo](https://github.com/jsvine/pdfplumber)) | Per-word/char bounding boxes + table extraction (born-digital) | MIT (Tier A) | Pure-Python (pdfminer.six + Pillow); no GPU | PDF (born-digital) | **Optional (geometry/tables)** — v0.11.10 (2026-06-15), 10.6k stars. Pure-Python `LayoutBlock` geometry + tables for born-digital PDFs and a docling cross-check; fills `bbox`/`text` but not semantic `kind` (no classifier). Weak on scans. See [ADR-0011](../adr/0011-content-layout-owned-by-docling.md). *(verified 2026-08-09)* |
@@ -160,6 +161,7 @@ Produce the file list that becomes `DiscoveryManifest` (`version`, `source`, `di
 - Unstructured: <https://github.com/Unstructured-IO/unstructured>
 - MarkItDown: <https://github.com/microsoft/markitdown>
 - DeepSeek-OCR: <https://github.com/deepseek-ai/DeepSeek-OCR>
+- Unlimited-OCR: <https://github.com/baidu/Unlimited-OCR>
 - Chandra: <https://github.com/datalab-to/chandra>
 - TurboOCR: <https://github.com/aiptimizer/TurboOCR>
 - dots.ocr: <https://github.com/studio-dots-ai/dots.ocr>
