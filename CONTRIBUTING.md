@@ -33,7 +33,7 @@ use case (apt + Python extra + model in one target):
 | `make install_local_nlp` | Run `local` leg with NER entities (installs `--extra local` + spaCy `en_core_web_sm`) |
 
 Claude Code plugins declared in `.claude/settings.json`
-(`python-dev`, `commit-helper` from `qte77-claude-code-utils`,
+(`python-dev`, `commit-helper` from `qte77-claude-code-plugins`,
 `context7` from `claude-plugins-official`) provide the testing and
 commit-workflow conventions used in this repo. `rag-core` will be
 enabled when §0.5 indexing wiring begins.
